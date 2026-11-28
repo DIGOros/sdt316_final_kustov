@@ -16,12 +16,13 @@ function sequenceRng(values) {
 }
 
 describe('generator', () => {
-  it('exposes the 4 v1.0.0 templates', () => {
+  it('exposes the 5 v1.1.0 templates', () => {
     expect(listTemplateTypes()).toEqual([
       'bubble-sort-swaps',
       'loop-trace',
       'array-slice-index',
       'off-by-one-bug',
+      'binary-search-steps',
     ]);
   });
 
@@ -66,6 +67,15 @@ describe('generator', () => {
     const line4 = generateChallenge('off-by-one-bug', () => 0.9);
     expect(line4.expectedAnswer).toBe('4');
     expect(line4.codeSnippet).toContain('4:     sum += i;');
+  });
+
+  it('generates deterministic binary-search-steps challenges', () => {
+    const challenge = generateChallenge('binary-search-steps', () => 0);
+    expect(challenge.type).toBe('binary-search-steps');
+    expect(challenge.points).toBe(20);
+    expect(challenge.codeSnippet).toContain('const arr = [2, 4, 6, 8, 10, 12, 14];');
+    expect(challenge.codeSnippet).toContain('const target = 2;');
+    expect(challenge.expectedAnswer).toBe('3');
   });
 
   it('throws on unknown template type', () => {

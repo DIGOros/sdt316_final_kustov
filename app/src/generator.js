@@ -145,6 +145,50 @@ const TEMPLATES = {
       };
     },
   },
+
+  'binary-search-steps': {
+    title: 'Binary Search: Step Count',
+    points: 20,
+    generate(rng) {
+      const start = randInt(rng, 2, 10);
+      const step = randInt(rng, 2, 5);
+      const arr = [];
+      for (let i = 0; i < 7; i += 1) {
+        arr.push(start + i * step);
+      }
+      const targetIdx = randInt(rng, 0, arr.length - 1);
+      const target = arr[targetIdx];
+
+      let lo = 0;
+      let hi = arr.length - 1;
+      let steps = 0;
+      while (lo <= hi) {
+        const mid = Math.floor((lo + hi) / 2);
+        steps += 1;
+        if (arr[mid] === target) {
+          break;
+        }
+        if (arr[mid] < target) {
+          lo = mid + 1;
+        } else {
+          hi = mid - 1;
+        }
+      }
+
+      return {
+        type: 'binary-search-steps',
+        title: 'Binary Search: Step Count',
+        prompt: 'How many midpoint checks does standard binary search (mid = Math.floor((lo + hi) / 2)) perform to find target in this sorted array? Reply with an integer.',
+        codeSnippet: [
+          `const arr = [${arr.join(', ')}];`,
+          `const target = ${target};`,
+          '// Standard binary search with mid = Math.floor((lo + hi) / 2)',
+        ].join('\n'),
+        expectedAnswer: String(steps),
+        points: 20,
+      };
+    },
+  },
 };
 
 function listTemplateTypes() {
