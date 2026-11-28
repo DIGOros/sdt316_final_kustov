@@ -120,11 +120,11 @@ describe('CodeSprint HTTP API', () => {
     expect(downRes.body.db).toBe('disconnected');
   });
 
-  it('lists 4 templates on GET /api/info', async () => {
+  it('lists 5 templates on GET /api/info', async () => {
     const res = await request(app).get('/api/info');
     expect(res.status).toBe(200);
-    expect(res.body.templateCount).toBe(4);
-    expect(res.body.templates).toHaveLength(4);
+    expect(res.body.templateCount).toBe(5);
+    expect(res.body.templates).toHaveLength(5);
   });
 
   it('creates a challenge without leaking expectedAnswer and rejects unknown types', async () => {
