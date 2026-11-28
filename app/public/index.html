@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeSprint — Micro-Coding Arena</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --ok: #22c55e;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px 16px 48px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 2px 0 0;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .badge {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+    .badge strong {
+      color: var(--accent);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 780px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.1rem;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select, button {
+      font: inherit;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+    }
+    input, select {
+      background: var(--bg);
+      color: var(--text);
+    }
+    button {
+      background: var(--accent);
+      color: #082f49;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    button:hover { background: var(--accent-hover); }
+    button.secondary {
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    button.secondary:hover {
+      border-color: var(--accent);
+    }
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.9rem;
+      margin: 12px 0;
+    }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .feedback {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .feedback.ok {
+      display: block;
+      background: rgba(34, 197, 94, 0.14);
+      border: 1px solid var(--ok);
+      color: #86efac;
+    }
+    .feedback.err {
+      display: block;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--err);
+      color: #fca5a5;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+    th, td {
+      text-align: left;
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+    }
+    .empty {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>CodeSprint</h1>
+        <p class="subtitle">Rapid-fire micro-coding arena</p>
+      </div>
+      <div class="badges">
+        <span class="badge">Version: <strong id="badge-version">—</strong></span>
+        <span class="badge">Pod / Host: <strong id="badge-host">—</strong></span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Active Challenge</h2>
+        <div class="controls">
+          <div style="flex: 1; min-width: 140px;">
+            <label for="username">Player Handle</label>
+            <input id="username" type="text" maxlength="32" placeholder="e.g. mykhailo">
+          </div>
+          <div style="flex: 1; min-width: 160px;">
+            <label for="challenge-type">Puzzle Type</label>
+            <select id="challenge-type">
+              <option value="">Random</option>
+            </select>
+          </div>
+          <div style="align-self: flex-end;">
+            <button id="new-challenge-btn" type="button">New Challenge</button>
+          </div>
+        </div>
+
+        <div id="challenge-box">
+          <p class="empty">Click <strong>New Challenge</strong> to generate a puzzle.</p>
+        </div>
+
+        <form id="answer-form" class="controls" style="display: none; margin-top: 12px;">
+          <input id="answer-input" type="text" placeholder="Your answer..." style="flex: 1;" required>
+          <button type="submit">Submit Answer</button>
+        </form>
+
+        <div id="feedback" class="feedback"></div>
+      </section>
+
+      <section class="card">
+        <div class="meta-row" style="margin-bottom: 12px;">
+          <h2 style="margin: 0;">Leaderboard</h2>
+          <button id="refresh-lb-btn" class="secondary" type="button">Refresh</button>
+        </div>
+        <div id="leaderboard-box">
+          <p class="empty">Loading...</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const usernameEl = document.getElementById('username');
+    const typeSelectEl = document.getElementById('challenge-type');
+    const newBtn = document.getElementById('new-challenge-btn');
+    const challengeBox = document.getElementById('challenge-box');
+    const answerForm = document.getElementById('answer-form');
+    const answerInput = document.getElementById('answer-input');
+    const feedbackEl = document.getElementById('feedback');
+    const leaderboardBox = document.getElementById('leaderboard-box');
+    const refreshLbBtn = document.getElementById('refresh-lb-btn');
+    const badgeVersion = document.getElementById('badge-version');
+    const badgeHost = document.getElementById('badge-host');
+
+    let activeChallenge = null;
+
+    const savedUser = localStorage.getItem('codesprint_username');
+    if (savedUser) {
+      usernameEl.value = savedUser;
+    }
+    usernameEl.addEventListener('input', () => {
+      localStorage.setItem('codesprint_username', usernameEl.value.trim());
+    });
+
+    function updateHostBadges(res) {
+      const ver = res.headers.get('X-App-Version');
+      const host = res.headers.get('X-Served-By');
+      if (ver) badgeVersion.textContent = ver;
+      if (host) badgeHost.textContent = host;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function showFeedback(isOk, message) {
+      feedbackEl.className = `feedback ${isOk ? 'ok' : 'err'}`;
+      feedbackEl.textContent = message;
+    }
+
+    function clearFeedback() {
+      feedbackEl.className = 'feedback';
+      feedbackEl.textContent = '';
+    }
+
+    async function loadInfo() {
+      try {
+        const res = await fetch('/api/info');
+        updateHostBadges(res);
+        if (!res.ok) return;
+        const data = await res.json();
+        (data.templates || []).forEach((tpl) => {
+          const opt = document.createElement('option');
+          opt.value = tpl.type;
+          opt.textContent = `${tpl.title} (${tpl.points} pts)`;
+          typeSelectEl.appendChild(opt);
+        });
+      } catch {
+        // ignore transient startup error
+      }
+    }
+
+    async function loadLeaderboard() {
+      try {
+        const res = await fetch('/leaderboard?limit=10');
+        updateHostBadges(res);
+        if (!res.ok) {
+          leaderboardBox.innerHTML = '<p class="empty">Unable to load leaderboard.</p>';
+          return;
+        }
+        const data = await res.json();
+        const rows = data.leaderboard || [];
+        if (rows.length === 0) {
+          leaderboardBox.innerHTML = '<p class="empty">No submissions yet. Be the first!</p>';
+          return;
+        }
+        const body = rows.map((row, idx) => `
+          <tr>
+            <td>${idx + 1}</td>
+            <td>${escapeHtml(row.username)}</td>
+            <td>${row.totalPoints}</td>
+            <td>${row.solvedCount}/${row.totalAttempts}</td>
+          </tr>
+        `).join('');
+
+        leaderboardBox.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>#</th><th>Player</th><th>Points</th><th>Solved</th></tr>
+            </thead>
+            <tbody>${body}</tbody>
+          </table>
+        `;
+      } catch {
+        leaderboardBox.innerHTML = '<p class="empty">Network error loading leaderboard.</p>';
+      }
+    }
+
+    async function fetchChallenge() {
+      clearFeedback();
+      try {
+        const type = typeSelectEl.value;
+        const res = await fetch('/challenges/random', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(type ? { type } : {}),
+        });
+        updateHostBadges(res);
+        const data = await res.json();
+        if (!res.ok) {
+          showFeedback(false, data.error || 'Failed to generate challenge.');
+          return;
+        }
+        activeChallenge = data;
+        challengeBox.innerHTML = `
+          <div class="meta-row">
+            <span><strong>${escapeHtml(data.title)}</strong> (#${data.id})</span>
+            <span>${data.points} pts</span>
+          </div>
+          <p style="margin: 6px 0;">${escapeHtml(data.prompt)}</p>
+          <pre>${escapeHtml(data.codeSnippet)}</pre>
+        `;
+        answerForm.style.display = 'flex';
+        answerInput.value = '';
+        answerInput.focus();
+      } catch {
+        showFeedback(false, 'Network error generating challenge.');
+      }
+    }
+
+    answerForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (!activeChallenge) return;
+
+      const username = usernameEl.value.trim();
+      const answer = answerInput.value.trim();
+      if (!username) {
+        showFeedback(false, 'Please enter a player handle first.');
+        usernameEl.focus();
+        return;
+      }
+
+      try {
+        const res = await fetch('/submissions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            challengeId: activeChallenge.id,
+            username,
+            answer,
+          }),
+        });
+        updateHostBadges(res);
+        const data = await res.json();
+        if (!res.ok) {
+          showFeedback(false, data.error || 'Submission rejected.');
+          return;
+        }
+
+        if (data.correct) {
+          showFeedback(true, `Correct! +${data.pointsAwarded} points awarded to ${data.username}.`);
+        } else {
+          showFeedback(false, `Incorrect answer for challenge #${data.challengeId}. 0 points awarded.`);
+        }
+        await loadLeaderboard();
+      } catch {
+        showFeedback(false, 'Network error submitting answer.');
+      }
+    });
+
+    newBtn.addEventListener('click', fetchChallenge);
+    refreshLbBtn.addEventListener('click', loadLeaderboard);
+
+    loadInfo();
+    loadLeaderboard();
+  </script>
+</body>
+</html>
