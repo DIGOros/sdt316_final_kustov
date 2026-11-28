@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 660" width="1100" height="660" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="arrow-blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#0284c7"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1100" height="660" fill="#f8fafc"/>
+
+  <!-- Title -->
+  <text x="40" y="34" font-size="20" font-weight="700" fill="#0f172a">CodeSprint — DevOps Architecture (Local Track)</text>
+  <text x="40" y="54" font-size="12" fill="#475569">GitHub Actions CI/CD → GHCR → Terraform 3-Node kind Cluster → Multi-Node Kubernetes Deployment</text>
+
+  <!-- Top CI/CD Band -->
+  <rect x="40" y="72" width="210" height="104" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="145" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Developer &amp; GitHub</text>
+  <text x="145" y="118" text-anchor="middle" font-size="11.5" fill="#334155">Feature branches + PR #1</text>
+  <text x="145" y="136" text-anchor="middle" font-size="11.5" fill="#334155">Tags: v1.0.0, v1.1.0</text>
+  <text x="145" y="154" text-anchor="middle" font-size="11" fill="#64748b">Zero secrets committed</text>
+
+  <line x1="250" y1="124" x2="294" y2="124" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="300" y="72" width="430" height="104" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="515" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#1e3a8a">GitHub Actions Pipeline (.github/workflows/ci.yml)</text>
+  <rect x="318" y="112" width="115" height="48" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="375" y="133" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">1. lint</text>
+  <text x="375" y="149" text-anchor="middle" font-size="10.5" fill="#475569">ESLint + npm cache</text>
+  <line x1="433" y1="136" x2="453" y2="136" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="458" y="112" width="128" height="48" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="522" y="133" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">2. test</text>
+  <text x="522" y="149" text-anchor="middle" font-size="10.5" fill="#475569">Vitest + JUnit artifact</text>
+  <line x1="586" y1="136" x2="606" y2="136" stroke="#334155" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="611" y="112" width="104" height="48" rx="6" fill="#ffffff" stroke="#93c5fd"/>
+  <text x="663" y="133" text-anchor="middle" font-size="12" font-weight="600" fill="#1e40af">3. build</text>
+  <text x="663" y="149" text-anchor="middle" font-size="10.5" fill="#475569">Docker Buildx</text>
+
+  <line x1="730" y1="124" x2="774" y2="124" stroke="#334155" stroke-width="2" marker-end="url(#arrow)"/>
+
+  <rect x="780" y="72" width="280" height="104" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.5"/>
+  <text x="920" y="98" text-anchor="middle" font-size="14" font-weight="700" fill="#14532d">GHCR Container Registry</text>
+  <text x="920" y="118" text-anchor="middle" font-size="11" font-family="ui-monospace, monospace" fill="#166534">ghcr.io/digoros/sdt316_final_kustov</text>
+  <text x="920" y="138" text-anchor="middle" font-size="11.5" fill="#334155">Tags: v1.0.0, v1.1.0, latest, sha-*</text>
+  <text x="920" y="156" text-anchor="middle" font-size="11" fill="#475569">node:22-alpine | 171 MB | non-root uid 1000</text>
+
+  <!-- Left Client & Config Column -->
+  <rect x="40" y="232" width="210" height="110" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+  <text x="145" y="260" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">Player / Demo Client</text>
+  <text x="145" y="282" text-anchor="middle" font-size="11.5" fill="#334155">Browser UI + watch-traffic.sh</text>
+  <text x="145" y="302" text-anchor="middle" font-size="12" font-family="ui-monospace, monospace" font-weight="600" fill="#0284c7">http://localhost:8080</text>
+  <text x="145" y="324" text-anchor="middle" font-size="10.5" fill="#64748b">GET /api/info, /readyz, POST /submissions</text>
+
+  <rect x="40" y="370" width="210" height="125" rx="10" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+  <text x="145" y="396" text-anchor="middle" font-size="13.5" font-weight="700" fill="#78350f">Externalized Config</text>
+  <text x="145" y="420" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400e">ConfigMap: codesprint-config</text>
+  <text x="145" y="437" text-anchor="middle" font-size="10.5" fill="#475569">PORT, LOG_LEVEL, PGHOST, PGDATABASE</text>
+  <text x="145" y="463" text-anchor="middle" font-size="11.5" font-weight="600" fill="#92400e">Secret: codesprint-db-secret</text>
+  <text x="145" y="480" text-anchor="middle" font-size="10.5" fill="#475569">PGUSER, PGPASSWORD (gitignored)</text>
+
+  <rect x="40" y="518" width="210" height="106" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5 4"/>
+  <text x="145" y="542" text-anchor="middle" font-size="12.5" font-weight="700" fill="#7f1d1d">Documented Local SPOFs</text>
+  <text x="145" y="562" text-anchor="middle" font-size="10.5" fill="#7f1d1d">1. Single Postgres pod + RWO PVC</text>
+  <text x="145" y="579" text-anchor="middle" font-size="10.5" fill="#7f1d1d">2. Single kind control-plane node</text>
+  <text x="145" y="596" text-anchor="middle" font-size="10.5" fill="#7f1d1d">3. Single Docker host machine</text>
+
+  <!-- Main Kubernetes Cluster Box -->
+  <rect x="290" y="210" width="770" height="414" rx="12" fill="#ffffff" stroke="#0f172a" stroke-width="2"/>
+  <text x="312" y="236" font-size="14" font-weight="700" fill="#0f172a">Local Track: 3-Node kind Cluster (Terraform tehcyx/kind v0.13.0) — Namespace: codesprint</text>
+
+  <!-- Control Plane Node -->
+  <rect x="312" y="252" width="726" height="86" rx="8" fill="#f1f5f9" stroke="#64748b" stroke-width="1.5"/>
+  <text x="330" y="274" font-size="12.5" font-weight="700" fill="#0f172a">Node 1: codesprint-control-plane (role: control-plane)</text>
+  <text x="330" y="294" font-size="11.5" fill="#334155">Port mapping: localhost:8080 → NodePort 30080/TCP</text>
+  <rect x="690" y="266" width="328" height="56" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="854" y="289" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">Service: codesprint-app (NodePort)</text>
+  <text x="854" y="308" text-anchor="middle" font-size="11" fill="#0c4a6e">Port 80 → TargetPort 3000 | Load balances replicas</text>
+
+  <!-- Arrow Client -> Control Plane -->
+  <line x1="250" y1="288" x2="306" y2="288" stroke="#0284c7" stroke-width="2.2" marker-end="url(#arrow-blue)"/>
+
+  <!-- Worker 1 -->
+  <rect x="312" y="362" width="352" height="242" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="328" y="384" font-size="12.5" font-weight="700" fill="#0f172a">Node 2: codesprint-worker</text>
+  <text x="328" y="400" font-size="11" fill="#475569">Label: workload=stateful</text>
+
+  <rect x="328" y="414" width="320" height="66" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="488" y="435" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Pod: codesprint-app (Replica 1)</text>
+  <text x="488" y="452" text-anchor="middle" font-size="10.5" fill="#1e40af">Express API + Static UI | Non-root</text>
+  <text x="488" y="468" text-anchor="middle" font-size="10.5" fill="#1e40af">Probes: /healthz, /readyz | preStop: 3s</text>
+
+  <rect x="328" y="494" width="320" height="96" rx="6" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.5"/>
+  <text x="488" y="515" text-anchor="middle" font-size="12" font-weight="700" fill="#4c1d95">Pod: postgres (postgres:16-alpine)</text>
+  <text x="488" y="532" text-anchor="middle" font-size="10.5" fill="#5b21b6">Service: postgres (ClusterIP :5432)</text>
+  <text x="488" y="549" text-anchor="middle" font-size="10.5" fill="#5b21b6">Tables: challenges, submissions</text>
+  <text x="488" y="574" text-anchor="middle" font-size="11" font-weight="600" fill="#4c1d95">PVC: postgres-pvc (1Gi, ReadWriteOnce)</text>
+
+  <!-- Worker 2 -->
+  <rect x="686" y="362" width="352" height="242" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.5"/>
+  <text x="702" y="384" font-size="12.5" font-weight="700" fill="#0f172a">Node 3: codesprint-worker2</text>
+  <text x="702" y="400" font-size="11" fill="#475569">Label: workload=stateless</text>
+
+  <rect x="702" y="414" width="320" height="66" rx="6" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+  <text x="862" y="435" text-anchor="middle" font-size="12" font-weight="700" fill="#1e3a8a">Pod: codesprint-app (Replica 2)</text>
+  <text x="862" y="452" text-anchor="middle" font-size="10.5" fill="#1e40af">Spread via topologySpreadConstraints</text>
+  <text x="862" y="468" text-anchor="middle" font-size="10.5" fill="#1e40af">and podAntiAffinity across workers</text>
+
+  <rect x="702" y="494" width="320" height="96" rx="6" fill="#ecfdf5" stroke="#059669" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <text x="862" y="518" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">Failover &amp; Rollout Proof</text>
+  <text x="862" y="538" text-anchor="middle" font-size="11" fill="#065f46">Drain worker2: 53/53 OK (0.00s gap)</text>
+  <text x="862" y="556" text-anchor="middle" font-size="11" fill="#065f46">v1.0.0 → v1.1.0 → v1.0.0: 136/136 OK</text>
+  <text x="862" y="574" text-anchor="middle" font-size="10.5" fill="#047857">maxUnavailable: 0, maxSurge: 1</text>
+
+  <!-- Routing arrows inside cluster -->
+  <line x1="854" y1="322" x2="854" y2="408" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <path d="M 760 322 L 760 346 L 488 346 L 488 408" fill="none" stroke="#0284c7" stroke-width="1.8" marker-end="url(#arrow-blue)"/>
+  <line x1="488" y1="480" x2="488" y2="492" stroke="#7c3aed" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <path d="M 702 447 L 672 447 L 672 542 L 654 542" fill="none" stroke="#7c3aed" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+
+  <!-- Image pull dashed arrow from GHCR -->
+  <path d="M 960 176 L 960 408" fill="none" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  <text x="968" y="200" font-size="10.5" fill="#166534" font-weight="600">Image Pull</text>
+</svg>
