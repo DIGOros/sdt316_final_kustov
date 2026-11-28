@@ -164,10 +164,10 @@ const TEMPLATES = {
       let steps = 0;
       while (lo <= hi) {
         const mid = Math.floor((lo + hi) / 2);
+        steps += 1;
         if (arr[mid] === target) {
           break;
         }
-        steps += 1;
         if (arr[mid] < target) {
           lo = mid + 1;
         } else {
