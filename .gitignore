@@ -1,0 +1,29 @@
+# IDE & OS
+.idea/
+*.iml
+out/
+.vscode/
+.DS_Store
+
+# Local reference notes (kept on disk, excluded from submission repo)
+final project.md
+devops_final_project_spec_agreed_design.md
+
+# Node.js / Tests
+node_modules/
+app/test-results/
+coverage/
+*.log
+
+# Secrets & local env
+.env
+.env.local
+k8s/secret.yaml
+
+# Terraform state & working files
+terraform/.terraform/
+terraform/*.tfstate
+terraform/*.tfstate.*
+terraform/*.tfvars
+terraform/*.tfplan
+terraform/crash.log
