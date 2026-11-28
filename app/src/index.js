@@ -1,11 +1,12 @@
 'use strict';
 
 const os = require('os');
+const pkg = require('../package.json');
 const { createPoolFromEnv, createRepository } = require('./db');
 const { createApp } = require('./app');
 
 const port = Number(process.env.PORT || 3000);
-const version = process.env.APP_VERSION || '1.0.0';
+const version = process.env.APP_VERSION || pkg.version;
 const logLevel = process.env.LOG_LEVEL || 'info';
 const hostname = os.hostname();
 

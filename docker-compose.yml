@@ -22,7 +22,7 @@ services:
       - "${PORT:-3000}:3000"
     environment:
       PORT: 3000
-      APP_VERSION: ${APP_VERSION:-1.0.0}
+      APP_VERSION: ${APP_VERSION:-}
       LOG_LEVEL: ${LOG_LEVEL:-info}
       PGHOST: postgres
       PGPORT: 5432
