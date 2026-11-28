@@ -39,7 +39,7 @@ spec:
                 topologyKey: kubernetes.io/hostname
       containers:
         - name: codesprint
-          image: codesprint:1.0.0
+          image: ghcr.io/digoros/sdt316_final_kustov:v1.0.0
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
