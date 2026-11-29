@@ -51,6 +51,9 @@ function createRepository(pool) {
 
         CREATE INDEX IF NOT EXISTS idx_submissions_username
           ON submissions(username);
+
+        CREATE INDEX IF NOT EXISTS idx_submissions_challenge_user
+          ON submissions(challenge_id, LOWER(username));
       `);
     },
 
@@ -106,6 +109,19 @@ function createRepository(pool) {
         points: row.points,
         createdAt: row.created_at,
       };
+    },
+
+    async hasSubmission(challengeId, username) {
+      const result = await pool.query(
+        `
+          SELECT 1
+          FROM submissions
+          WHERE challenge_id = $1 AND LOWER(username) = LOWER($2)
+          LIMIT 1
+        `,
+        [challengeId, username],
+      );
+      return result.rows.length > 0;
     },
 
     async createSubmission({ challengeId, username, submittedAnswer, isCorrect, pointsAwarded }) {

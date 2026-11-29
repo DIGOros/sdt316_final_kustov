@@ -187,10 +187,23 @@
       letter-spacing: 0.03em;
       transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
-    button:hover {
+    button:hover:not(:disabled) {
       background: var(--accent);
       color: #020502;
       box-shadow: var(--glow-strong);
+    }
+    input:disabled, button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+    button.next-ready {
+      background: var(--accent);
+      color: #020502;
+      box-shadow: var(--glow-strong);
+    }
+    button.next-ready:hover:not(:disabled) {
+      background: var(--accent-hover);
     }
     button.secondary {
       background: var(--panel-inset);
@@ -323,7 +336,7 @@
 
         <form id="answer-form" class="answer-row">
           <input id="answer-input" type="text" placeholder="Enter output or line number..." required>
-          <button type="submit">&gt; SUBMIT</button>
+          <button id="submit-answer-btn" type="submit">&gt; SUBMIT</button>
         </form>
 
         <div id="feedback" class="feedback"></div>
@@ -348,6 +361,7 @@
     const challengeBox = document.getElementById('challenge-box');
     const answerForm = document.getElementById('answer-form');
     const answerInput = document.getElementById('answer-input');
+    const submitBtn = document.getElementById('submit-answer-btn');
     const feedbackEl = document.getElementById('feedback');
     const leaderboardBox = document.getElementById('leaderboard-box');
     const refreshLbBtn = document.getElementById('refresh-lb-btn');
@@ -355,6 +369,19 @@
     const badgeHost = document.getElementById('badge-host');
 
     let activeChallenge = null;
+    let challengeLocked = false;
+    let submitting = false;
+
+    function setChallengeLocked(locked) {
+      challengeLocked = locked;
+      answerInput.disabled = locked;
+      submitBtn.disabled = locked;
+      newBtn.textContent = locked ? '> NEXT_CHALLENGE' : '> NEW_CHALLENGE';
+      newBtn.classList.toggle('next-ready', locked);
+      if (locked) {
+        newBtn.focus();
+      }
+    }
 
     const savedUser = localStorage.getItem('codesprint_username');
     if (savedUser) {
@@ -466,6 +493,7 @@
           <pre>${escapeHtml(data.codeSnippet)}</pre>
         `;
         answerForm.style.display = 'grid';
+        setChallengeLocked(false);
         answerInput.value = '';
         answerInput.focus();
       } catch {
@@ -475,7 +503,7 @@
 
     answerForm.addEventListener('submit', async (event) => {
       event.preventDefault();
-      if (!activeChallenge) return;
+      if (!activeChallenge || challengeLocked || submitting) return;
 
       const username = usernameEl.value.trim();
       const answer = answerInput.value.trim();
@@ -484,6 +512,9 @@
         usernameEl.focus();
         return;
       }
+
+      submitting = true;
+      submitBtn.disabled = true;
 
       try {
         const res = await fetch('/submissions', {
@@ -498,22 +529,36 @@
         updateHostBadges(res);
         const data = await res.json();
         if (!res.ok) {
+          if (res.status === 409) {
+            setChallengeLocked(true);
+          } else {
+            submitBtn.disabled = false;
+          }
           showFeedback(false, data.error || 'Submission rejected.');
           return;
         }
 
+        setChallengeLocked(true);
         if (data.correct) {
-          showFeedback(true, `[OK] Correct! +${data.pointsAwarded} points awarded to ${data.username}.`);
+          showFeedback(true, `[OK] Correct! +${data.pointsAwarded} points awarded to ${data.username}. Press > NEXT_CHALLENGE to continue.`);
         } else {
-          showFeedback(false, `[ERR] Incorrect answer for challenge #${data.challengeId}. 0 points awarded.`);
+          showFeedback(false, `[ERR] Incorrect — expected answer: ${data.expectedAnswer}. 0 points awarded. Press > NEXT_CHALLENGE for a new puzzle.`);
         }
         await loadLeaderboard();
       } catch {
+        submitBtn.disabled = false;
         showFeedback(false, 'Network error submitting answer.');
+      } finally {
+        submitting = false;
       }
     });
 
     newBtn.addEventListener('click', fetchChallenge);
+    typeSelectEl.addEventListener('change', () => {
+      if (activeChallenge) {
+        fetchChallenge();
+      }
+    });
     refreshLbBtn.addEventListener('click', loadLeaderboard);
 
     loadInfo();

@@ -25,6 +25,13 @@ function createMockDb({ pingOk = true } = {}) {
       return challenges.get(id) || null;
     },
 
+    async hasSubmission(challengeId, username) {
+      const normalized = username.toLowerCase();
+      return submissions.some(
+        (sub) => sub.challengeId === challengeId && sub.username.toLowerCase() === normalized,
+      );
+    },
+
     async createSubmission(data) {
       const record = { id: nextSubmissionId++, ...data };
       submissions.push(record);
@@ -160,6 +167,7 @@ describe('CodeSprint HTTP API', () => {
       username: 'alice',
       correct: true,
       pointsAwarded: 10,
+      expectedAnswer: '9',
     });
 
     const loseRes = await request(app)
@@ -171,6 +179,7 @@ describe('CodeSprint HTTP API', () => {
       username: 'bob',
       correct: false,
       pointsAwarded: 0,
+      expectedAnswer: '9',
     });
 
     const lbRes = await request(app).get('/leaderboard');
@@ -194,5 +203,60 @@ describe('CodeSprint HTTP API', () => {
       .post('/submissions')
       .send({ challengeId, username: 'alice', answer: '   ' });
     expect(missingAnswerRes.status).toBe(400);
+  });
+
+  it('blocks duplicate submissions for the same challenge and player (409 Conflict)', async () => {
+    const challengeRes = await request(app)
+      .post('/challenges/random')
+      .send({ type: 'loop-trace' });
+    const challengeId = challengeRes.body.id;
+
+    const firstRes = await request(app)
+      .post('/submissions')
+      .send({ challengeId, username: 'alice', answer: '9' });
+    expect(firstRes.status).toBe(201);
+    expect(firstRes.body.pointsAwarded).toBe(10);
+
+    const dupExact = await request(app)
+      .post('/submissions')
+      .send({ challengeId, username: 'alice', answer: '9' });
+    expect(dupExact.status).toBe(409);
+
+    const dupMixedCase = await request(app)
+      .post('/submissions')
+      .send({ challengeId, username: 'ALICE', answer: '9' });
+    expect(dupMixedCase.status).toBe(409);
+
+    const lbRes = await request(app).get('/leaderboard');
+    expect(lbRes.body.leaderboard).toEqual([
+      { username: 'alice', totalPoints: 10, solvedCount: 1, totalAttempts: 1 },
+    ]);
+  });
+
+  it('reveals expectedAnswer on a wrong submission and blocks retrying the same challenge', async () => {
+    const challengeRes = await request(app)
+      .post('/challenges/random')
+      .send({ type: 'loop-trace' });
+    const challengeId = challengeRes.body.id;
+
+    const wrongRes = await request(app)
+      .post('/submissions')
+      .send({ challengeId, username: 'charlie', answer: '0' });
+    expect(wrongRes.status).toBe(201);
+    expect(wrongRes.body).toMatchObject({
+      correct: false,
+      pointsAwarded: 0,
+      expectedAnswer: '9',
+    });
+
+    const retryRes = await request(app)
+      .post('/submissions')
+      .send({ challengeId, username: 'charlie', answer: '9' });
+    expect(retryRes.status).toBe(409);
+
+    const lbRes = await request(app).get('/leaderboard');
+    expect(lbRes.body.leaderboard).toEqual([
+      { username: 'charlie', totalPoints: 0, solvedCount: 0, totalAttempts: 1 },
+    ]);
   });
 });

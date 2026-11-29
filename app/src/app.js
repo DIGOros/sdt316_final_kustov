@@ -169,6 +169,12 @@ function createApp({
         return res.status(404).json({ error: `Challenge ${challengeId} not found` });
       }
 
+      if (typeof db.hasSubmission === 'function' && await db.hasSubmission(challengeId, username)) {
+        return res.status(409).json({
+          error: `Challenge ${challengeId} has already been attempted by ${username}`,
+        });
+      }
+
       const isCorrect = normalizeAnswer(submittedAnswer) === normalizeAnswer(challenge.expectedAnswer);
       const pointsAwarded = isCorrect ? challenge.points : 0;
 
@@ -186,6 +192,7 @@ function createApp({
         username: submission.username,
         correct: submission.isCorrect,
         pointsAwarded: submission.pointsAwarded,
+        expectedAnswer: challenge.expectedAnswer,
       });
     } catch (err) {
       return next(err);
