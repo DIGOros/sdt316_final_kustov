@@ -3,30 +3,51 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CodeSprint — Micro-Coding Arena</title>
+  <title>CodeSprint — Matrix Terminal Arena</title>
   <style>
     :root {
       color-scheme: dark;
-      --bg: #0f172a;
-      --panel: #1e293b;
-      --border: #334155;
-      --text: #e2e8f0;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0ea5e9;
-      --ok: #22c55e;
-      --err: #ef4444;
+      --bg: #020502;
+      --panel: #060d06;
+      --panel-inset: #030803;
+      --border: #195e28;
+      --border-bright: #00ff41;
+      --text: #c8ffd4;
+      --muted: #5aa86c;
+      --accent: #00ff41;
+      --accent-hover: #4dff7a;
+      --err: #ff4d4d;
+      --glow: 0 0 12px rgba(0, 255, 65, 0.16);
+      --glow-strong: 0 0 16px rgba(0, 255, 65, 0.32);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
+      min-height: 100vh;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      background: radial-gradient(circle at 50% 0%, #071407 0%, var(--bg) 70%);
       color: var(--text);
       line-height: 1.5;
+      position: relative;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 255, 65, 0.025) 0px,
+        rgba(0, 255, 65, 0.025) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      z-index: 1;
     }
     .container {
-      max-width: 960px;
+      position: relative;
+      z-index: 2;
+      max-width: 1080px;
       margin: 0 auto;
       padding: 24px 16px 48px;
     }
@@ -35,108 +56,181 @@
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      gap: 14px;
+      margin-bottom: 22px;
+      padding: 16px 18px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      box-shadow: var(--glow);
     }
     h1 {
       margin: 0;
-      font-size: 1.5rem;
-      letter-spacing: -0.02em;
+      font-size: 1.45rem;
+      color: var(--accent);
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 8px rgba(0, 255, 65, 0.35);
+    }
+    .cursor {
+      display: inline-block;
+      width: 0.55em;
+      height: 1em;
+      vertical-align: -0.14em;
+      margin-left: 6px;
+      background: var(--accent);
+      animation: blink 1.1s steps(1) infinite;
+    }
+    @keyframes blink {
+      50% { opacity: 0; }
     }
     .subtitle {
       color: var(--muted);
-      font-size: 0.9rem;
-      margin: 2px 0 0;
+      font-size: 0.85rem;
+      margin: 4px 0 0;
     }
     .badges {
       display: flex;
       flex-wrap: wrap;
       gap: 8px;
+      max-width: 100%;
     }
     .badge {
-      background: var(--panel);
+      background: var(--panel-inset);
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 12px;
-      font-size: 0.8rem;
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
       color: var(--muted);
+      overflow-wrap: anywhere;
     }
     .badge strong {
       color: var(--accent);
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
     }
     .grid {
       display: grid;
-      grid-template-columns: 1.3fr 1fr;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
       gap: 20px;
+      align-items: start;
     }
-    @media (max-width: 780px) {
+    @media (max-width: 860px) {
       .grid { grid-template-columns: 1fr; }
     }
     .card {
+      min-width: 0;
       background: var(--panel);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 6px;
       padding: 18px;
+      box-shadow: var(--glow);
     }
     .card h2 {
-      margin: 0 0 12px;
-      font-size: 1.1rem;
+      margin: 0 0 14px;
+      font-size: 1rem;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
     }
-    .controls {
+    .controls-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 560px) {
+      .controls-grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      min-width: 0;
+    }
+    .control-action {
+      grid-column: 1 / -1;
       display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 14px;
+      justify-content: flex-start;
     }
     label {
       display: block;
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 5px;
     }
     input, select, button {
       font: inherit;
-      border-radius: 6px;
+      border-radius: 4px;
       border: 1px solid var(--border);
-      padding: 8px 12px;
+      padding: 9px 12px;
+      line-height: 1.3;
     }
     input, select {
-      background: var(--bg);
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      background: var(--panel-inset);
       color: var(--text);
+      outline: none;
+    }
+    input::placeholder {
+      color: #3a7547;
+    }
+    input:focus, select:focus {
+      border-color: var(--border-bright);
+      box-shadow: var(--glow);
     }
     button {
-      background: var(--accent);
-      color: #082f49;
-      font-weight: 600;
-      border: none;
+      background: #0b240b;
+      color: var(--accent);
+      font-weight: 700;
+      border: 1px solid var(--border-bright);
       cursor: pointer;
+      white-space: nowrap;
+      letter-spacing: 0.03em;
+      transition: background 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
     }
-    button:hover { background: var(--accent-hover); }
+    button:hover {
+      background: var(--accent);
+      color: #020502;
+      box-shadow: var(--glow-strong);
+    }
     button.secondary {
-      background: transparent;
+      background: var(--panel-inset);
       color: var(--text);
       border: 1px solid var(--border);
+      padding: 6px 10px;
+      font-size: 0.82rem;
     }
     button.secondary:hover {
-      border-color: var(--accent);
+      background: #0b240b;
+      color: var(--accent);
+      border-color: var(--border-bright);
+      box-shadow: var(--glow);
+    }
+    .answer-row {
+      display: none;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    @media (max-width: 480px) {
+      .answer-row { grid-template-columns: 1fr; }
     }
     pre {
-      background: #020617;
+      background: var(--panel-inset);
       border: 1px solid var(--border);
-      border-radius: 8px;
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
       padding: 14px;
       overflow-x: auto;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 0.9rem;
-      margin: 12px 0;
+      color: #b7ffca;
+      margin: 12px 0 0;
     }
     .meta-row {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       font-size: 0.85rem;
       color: var(--muted);
       margin-bottom: 6px;
@@ -144,41 +238,50 @@
     .feedback {
       margin-top: 12px;
       padding: 10px 12px;
-      border-radius: 6px;
-      font-size: 0.9rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
       display: none;
     }
     .feedback.ok {
       display: block;
-      background: rgba(34, 197, 94, 0.14);
-      border: 1px solid var(--ok);
-      color: #86efac;
+      background: rgba(0, 255, 65, 0.1);
+      border: 1px solid var(--border-bright);
+      color: #9bffb5;
+      box-shadow: var(--glow);
     }
     .feedback.err {
       display: block;
-      background: rgba(239, 68, 68, 0.14);
+      background: rgba(255, 77, 77, 0.12);
       border: 1px solid var(--err);
-      color: #fca5a5;
+      color: #ff9c9c;
+    }
+    .table-wrap {
+      overflow-x: auto;
     }
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
     th, td {
       text-align: left;
       padding: 8px 6px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid #123c1b;
     }
     th {
       color: var(--muted);
-      font-weight: 600;
-      font-size: 0.8rem;
+      font-weight: 700;
+      font-size: 0.75rem;
       text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    tbody tr:hover {
+      background: rgba(0, 255, 65, 0.05);
     }
     .empty {
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: 0.88rem;
+      margin: 0;
     }
   </style>
 </head>
@@ -186,52 +289,52 @@
   <div class="container">
     <header>
       <div>
-        <h1>CodeSprint</h1>
-        <p class="subtitle">Rapid-fire micro-coding arena</p>
+        <h1>&gt; CodeSprint<span class="cursor" aria-hidden="true"></span></h1>
+        <p class="subtitle">// rapid-fire micro-coding arena</p>
       </div>
       <div class="badges">
-        <span class="badge">Version: <strong id="badge-version">—</strong></span>
-        <span class="badge">Pod / Host: <strong id="badge-host">—</strong></span>
+        <span class="badge">[VER] <strong id="badge-version">—</strong></span>
+        <span class="badge">[POD] <strong id="badge-host">—</strong></span>
       </div>
     </header>
 
     <div class="grid">
       <section class="card">
-        <h2>Active Challenge</h2>
-        <div class="controls">
-          <div style="flex: 1; min-width: 140px;">
+        <h2>// Active Challenge</h2>
+        <div class="controls-grid">
+          <div class="field">
             <label for="username">Player Handle</label>
             <input id="username" type="text" maxlength="32" placeholder="e.g. mykhailo">
           </div>
-          <div style="flex: 1; min-width: 160px;">
+          <div class="field">
             <label for="challenge-type">Puzzle Type</label>
             <select id="challenge-type">
               <option value="">Random</option>
             </select>
           </div>
-          <div style="align-self: flex-end;">
-            <button id="new-challenge-btn" type="button">New Challenge</button>
+          <div class="control-action">
+            <button id="new-challenge-btn" type="button">&gt; NEW_CHALLENGE</button>
           </div>
         </div>
 
         <div id="challenge-box">
-          <p class="empty">Click <strong>New Challenge</strong> to generate a puzzle.</p>
+          <p class="empty">Awaiting command: press <strong>&gt; NEW_CHALLENGE</strong> to generate a puzzle.</p>
         </div>
 
-        <form id="answer-form" class="controls" style="display: none; margin-top: 12px;">
-          <input id="answer-input" type="text" placeholder="Your answer..." style="flex: 1;" required>
-          <button type="submit">Submit Answer</button>
+        <form id="answer-form" class="answer-row">
+          <input id="answer-input" type="text" placeholder="Enter output or line number..." required>
+          <button type="submit">&gt; SUBMIT</button>
         </form>
 
         <div id="feedback" class="feedback"></div>
       </section>
 
       <section class="card">
-        <div class="meta-row" style="margin-bottom: 12px;">
-          <h2 style="margin: 0;">Leaderboard</h2>
-          <button id="refresh-lb-btn" class="secondary" type="button">Refresh</button>
+        <div class="meta-row" style="margin-bottom: 14px;">
+          <h2 style="margin: 0;">// Leaderboard</h2>
+          <button id="refresh-lb-btn" class="secondary" type="button">&gt; REFRESH</button>
         </div>
-        <div id="leaderboard-box">
+        <div id="leaderboard-box" class="table-wrap">
           <p class="empty">Loading...</p>
         </div>
       </section>
@@ -357,12 +460,12 @@
         challengeBox.innerHTML = `
           <div class="meta-row">
             <span><strong>${escapeHtml(data.title)}</strong> (#${data.id})</span>
-            <span>${data.points} pts</span>
+            <span>[${data.points} PTS]</span>
           </div>
           <p style="margin: 6px 0;">${escapeHtml(data.prompt)}</p>
           <pre>${escapeHtml(data.codeSnippet)}</pre>
         `;
-        answerForm.style.display = 'flex';
+        answerForm.style.display = 'grid';
         answerInput.value = '';
         answerInput.focus();
       } catch {
@@ -400,9 +503,9 @@
         }
 
         if (data.correct) {
-          showFeedback(true, `Correct! +${data.pointsAwarded} points awarded to ${data.username}.`);
+          showFeedback(true, `[OK] Correct! +${data.pointsAwarded} points awarded to ${data.username}.`);
         } else {
-          showFeedback(false, `Incorrect answer for challenge #${data.challengeId}. 0 points awarded.`);
+          showFeedback(false, `[ERR] Incorrect answer for challenge #${data.challengeId}. 0 points awarded.`);
         }
         await loadLeaderboard();
       } catch {

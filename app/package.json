@@ -1,6 +1,6 @@
 {
   "name": "codesprint-app",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "CodeSprint micro-coding arena service for SDT316 DevOps final project",
   "private": true,
   "main": "src/index.js",
